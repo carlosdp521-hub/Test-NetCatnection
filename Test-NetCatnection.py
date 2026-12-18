@@ -90,6 +90,13 @@ def probe_with_retry(ip, port, fast_timeout=FAST_TIMEOUT, retry_timeout=RETRY_TI
         return ('ERROR', total, f'Error after retry: {d2}', True)
     return ('TIMEOUT', total, f'No TCP response after fast ({fast_timeout:.0f}s) + extended ({retry_timeout:.0f}s) retry', True)
 
+def safe_probe_with_retry(ip, port, fast_timeout=FAST_TIMEOUT, retry_timeout=RETRY_TIMEOUT, on_retry=None):
+    """Keep unexpected worker exceptions from leaving the UI in a busy state."""
+    try:
+        return probe_with_retry(ip, port, fast_timeout, retry_timeout, on_retry)
+    except Exception as exc:
+        return ('ERROR', 0, f'Unexpected probe error: {exc}', False)
+
 def enable_dpi():
     if sys.platform != 'win32':
         return
@@ -426,7 +433,13 @@ class App(tk.Tk):
         self.log(f'Mode: {self.mode} | {first:g}s timeout' + (f' + {retry:g}s retry on timeout.' if retry else ' | no retry.'))
 
         def worker(p):
-            self.q.put((p, probe_with_retry(ip, p, first, retry, on_retry=lambda seconds: self.q.put((p, ('RETRYING', None, f'No response; retrying for {seconds:g}s.', False))))))
+            result = safe_probe_with_retry(
+                ip, p, first, retry,
+                on_retry=lambda seconds: self.q.put(
+                    (p, ('RETRYING', None, f'No response; retrying for {seconds:g}s.', False))
+                ),
+            )
+            self.q.put((p, result))
         for p, _ in self.ports:
             threading.Thread(target=worker, args=(p,), daemon=True).start()
 

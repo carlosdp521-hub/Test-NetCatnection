@@ -13,7 +13,7 @@ set "PY=.venv\Scripts\python.exe"
 if errorlevel 1 goto :error
 "%PY%" -m unittest -v test_netcat
 if errorlevel 1 goto :error
-"%PY%" -m PyInstaller --noconfirm --clean --onefile --windowed --name "Test-NetCatnection" --icon "assets\Test-NetCatnection.ico" --add-data "assets:assets" Test-NetCatnection.py
+"%PY%" -m PyInstaller --noconfirm --clean --onefile --windowed --name "Test-NetCatnection" --icon "assets\Test-NetCatnection.ico" --add-data "assets;assets" Test-NetCatnection.py
 if errorlevel 1 goto :error
 echo EXE creado en dist\Test-NetCatnection.exe
 pause

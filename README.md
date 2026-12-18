@@ -2,13 +2,13 @@
 
 A compact Windows desktop utility for testing TCP connectivity to IP addresses. Built for network troubleshooting and CCTV support, with a retro pixel-art interface.
 
-**Version 1.0.4 · Windows · Python and Tkinter · MIT License**
+**Version 1.1.0 · Windows · Python and Tkinter · MIT License**
 
 [Español](README.es.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 [Download for Windows (x64)](https://github.com/xytsource/Test-NetCatnection/releases/latest)
 
-Under Assets, download the ZIP ending in `windows-x64-release.zip`, extract it, and run `Test-NetCatnection.exe`. No separate Python installation is required.
+Under **Assets**, download the ZIP ending in `windows-x64-release.zip`, extract it, and run `Test-NetCatnection.exe`. No separate Python installation is required.
 
 ![Test-NetCatnection interface preview](docs/interface.png)
 
@@ -34,6 +34,14 @@ py -3.12 -m venv .venv
 ```
 
 Alternatively, run `Iniciar.bat`.
+
+### Run the tests
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest -v test_netcat
+```
+
+The tests cover TCP outcomes, retry behavior, port validation, layout calculations and selected Windows window-style logic. Network tests use localhost or mocked errors.
 
 ## Usage
 
@@ -63,15 +71,7 @@ On Windows, run `Crear_EXE.bat`. It creates a virtual environment if needed, ins
 
 Output: `dist/Test-NetCatnection.exe`.
 
-See [release checklist](docs/RELEASING.md) for packaging and verification before distributing an executable.
-
-## Tests
-
-```powershell
-.\.venv\Scripts\python.exe -m unittest -v test_netcat
-```
-
-The suite checks TCP results, retry behavior, port validation, layout calculations and selected window-style logic. Socket tests use localhost or mocked errors.
+See the [release checklist](docs/RELEASING.md) for packaging and verification before distributing an executable.
 
 ## License
 

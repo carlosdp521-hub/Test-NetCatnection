@@ -124,6 +124,20 @@ class Tests(unittest.TestCase):
         u.SetWindowLongW.assert_called_once_with(123, -16, style & ~65536)
         u.SetWindowPos.assert_called_once_with(123, None, 0, 0, 0, 0, 55)
 
+
+    def test_safe_probe_catches_unexpected_exception(self):
+        with patch.object(m, 'probe_with_retry', side_effect=RuntimeError('unexpected')):
+            result = m.safe_probe_with_retry('127.0.0.1', 80)
+        self.assertEqual(result[0], 'ERROR')
+        self.assertEqual(result[1], 0)
+        self.assertIn('unexpected', result[2])
+        self.assertFalse(result[3])
+
+    def test_invalid_non_ascii_port(self):
+        for value in ('８０', '١٢', '123456', '80,81'):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                m.selected_ports(value)
+
     def test_already_disabled(self):
         from unittest.mock import MagicMock
         u = MagicMock()
